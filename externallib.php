@@ -37,19 +37,19 @@ class local_recibeexamen_external extends external_api {
     public static function receive_exam_parameters() {
         return new external_function_parameters(
             [
-                'idusuldap' => new external_value(PARAM_RAW, 'Nombre de usuario del estudiante'),
+                'idusuldap' => new external_value(PARAM_TEXT, 'Nombre de usuario del estudiante'),
                 'asscodnum' => new external_value(PARAM_INT, 'ID del curso'),
                 'vaccodnum' => new external_value(PARAM_INT, 'ID del curso'),
                 'gaccodnum' => new external_value(PARAM_INT, 'ID del curso'),
-                'anyanyaca' => new external_value(PARAM_RAW, 'Curso académico'),
-                'tcocodalf' => new external_value(PARAM_RAW, 'Convocatoria'),
-                'planomid1' => new external_value(PARAM_RAW, 'Plan de estudios'),
-                'assnomid1' => new external_value(PARAM_RAW, 'Nombre de la asignatura'),
-                'fechainicio' => new external_value(PARAM_RAW, 'Fecha de inicio del examen en formato ISO 8601 con zona horaria'),
-                'fechafin' => new external_value(PARAM_RAW, 'Fecha de fin del examen en formato ISO 8601 con zona horaria'),
-                'sede' => new external_value(PARAM_RAW, 'Sede del examen'),
+                'anyanyaca' => new external_value(PARAM_TEXT, 'Curso académico'),
+                'tcocodalf' => new external_value(PARAM_TEXT, 'Convocatoria'),
+                'planomid1' => new external_value(PARAM_TEXT, 'Plan de estudios'),
+                'assnomid1' => new external_value(PARAM_TEXT, 'Nombre de la asignatura'),
+                'fechainicio' => new external_value(PARAM_TEXT, 'Fecha de inicio del examen en formato ISO 8601 con zona horaria'),
+                'fechafin' => new external_value(PARAM_TEXT, 'Fecha de fin del examen en formato ISO 8601 con zona horaria'),
+                'sede' => new external_value(PARAM_TEXT, 'Sede del examen'),
                 'exacodnum' => new external_value(PARAM_INT, 'ID del examen'),
-                'dniprs' => new external_value(PARAM_RAW, 'DNI del estudiante'),
+                'dniprs' => new external_value(PARAM_TEXT, 'DNI del estudiante'),
             ]
         );
     }
@@ -105,22 +105,15 @@ class local_recibeexamen_external extends external_api {
             'dniprs' => $dniprs,
         ]);
 
+        $context = \context_system::instance();
+        self::validate_context($context);
+        require_capability('local/recibeexamen:receiveexam', $context);
+
         if (!$user = $DB->get_record('user', ['username' => $params['idusuldap']])) {
             throw new moodle_exception('errorusernotfound', 'local_recibeexamen');
         }
 
-        // Validar archivo PDF
-        if (empty($_FILES['pdfdata']) || $_FILES['pdfdata']['error'] !== UPLOAD_ERR_OK) {
-            throw new moodle_exception('nofileuploaded', 'local_recibeexamen');
-        }
-
-        if ($_FILES['pdfdata']['size'] > 104857600) { // 100 MB
-            throw new moodle_exception('filetoobig', 'local_recibeexamen');
-        }
-
-        if (!is_uploaded_file($_FILES['pdfdata']['tmp_name'])) {
-            throw new moodle_exception('uploadfailed', 'local_recibeexamen');
-        }
+        $tmppath = \local_recibeexamen\pdf_upload::validate($_FILES['pdfdata'] ?? []);
 
         $filename = 'exam_' . $user->id . '_' . time() . '.pdf';
 
@@ -140,7 +133,7 @@ class local_recibeexamen_external extends external_api {
 
         // Almacenar el PDF subido en el área de archivos de la cola.
         try {
-            \local_recibeexamen\queue_files::store($queueid, $_FILES['pdfdata']['tmp_name'], $filename);
+            \local_recibeexamen\queue_files::store($queueid, $tmppath, $filename);
         } catch (\Exception $e) {
             // Si falla el guardado, no dejar un registro huérfano en la cola.
             $DB->delete_records('local_recibeexamen_queue', ['id' => $queueid]);

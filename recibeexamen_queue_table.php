@@ -22,7 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir . '/tablelib.php');
@@ -84,8 +83,8 @@ class mod_recibeexamen_queue_table extends flexible_table {
      * @return string HTML del enlace de acción.
      */
     public function col_acciones($row) {
-        $url = new moodle_url('/local/recibeexamen/resend.php', ['id' => $row->id]);
-        return html_writer::link($url, '🔁 Reenviar', ['class' => 'btn btn-secondary']);
+        $enabled = has_capability('local/recibeexamen:resendjustificantes', context_system::instance());
+        return \local_recibeexamen\local\security::render_resend_form((int) $row->id, $enabled);
     }
 
 

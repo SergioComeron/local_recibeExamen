@@ -46,4 +46,13 @@ $capabilities = [
         ],
         'clonepermissionsfrom' => '',
     ],
+    'local/recibeexamen:receiveexam' => [
+        'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+        'clonepermissionsfrom' => '',
+    ],
 ];

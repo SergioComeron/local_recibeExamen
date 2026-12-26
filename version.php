@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026062400;
+$plugin->version = 2026122600;
 $plugin->requires = 2014051206;
 $plugin->component = 'local_recibeexamen';
 $plugin->maturity = MATURITY_STABLE;
