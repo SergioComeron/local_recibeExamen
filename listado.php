@@ -409,20 +409,13 @@ foreach ($records as $record) {
     $userlink = '-';
     if ($record->userid) {
         $userurl = new moodle_url('/user/view.php', ['id' => $record->userid]);
+        // html_writer::link() already escapes the link text.
         $userlink = html_writer::link($userurl, $data['idusuldap'] ?? '(sin nombre)');
     }
 
     // Verificar capacidad para reenviar justificantes.
-    if (has_capability('local/recibeexamen:resendjustificantes', context_system::instance())) {
-        $resendurl = new moodle_url('/local/recibeexamen/resend.php', ['id' => $record->id]);
-        $acciones = html_writer::link($resendurl, 'Enviar', ['class' => 'btn btn-secondary btn-sm']);
-    } else {
-        $acciones = html_writer::tag('button', 'Enviar', [
-            'class' => 'btn btn-secondary btn-sm',
-            'disabled' => 'disabled',
-            'title' => get_string('nopermissions', 'error'),
-        ]);
-    }
+    $canresend = has_capability('local/recibeexamen:resendjustificantes', context_system::instance());
+    $acciones = \local_recibeexamen\local\security::render_resend_form((int) $record->id, $canresend);
 
     // Botón para mostrar datos JSON
     $data_formatted = json_encode($data, JSON_PRETTY_PRINT);
@@ -443,7 +436,7 @@ foreach ($records as $record) {
                 </div>
                 <div class="modal-body">
                     <pre style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; max-height: 400px; overflow-y: auto;">' .
-                    htmlspecialchars($data_formatted) . '</pre>
+                    s($data_formatted) . '</pre>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
@@ -465,7 +458,7 @@ foreach ($records as $record) {
     $acciones_completas = $acciones . ' ' . $data_button . ' ' . $deletebutton . $modal;
 
     // Crear enlace a la asignatura si existen los campos necesarios.
-    $asignaturalink = $data['assnomid1'] ?? '-';
+    $asignaturalink = \local_recibeexamen\local\security::escape_html($data['assnomid1'] ?? null);
     if (
         !empty($data['anyanyaca']) && !empty($data['asscodnum']) &&
         !empty($data['vaccodnum']) && !empty($data['gaccodnum'])
@@ -475,6 +468,7 @@ foreach ($records as $record) {
         $course = $DB->get_record('course', ['shortname' => $courseshortname], 'id');
         if ($course) {
             $courseurl = new moodle_url('/course/view.php', ['id' => $course->id]);
+            // html_writer::link() already escapes the link text.
             $asignaturalink = html_writer::link($courseurl, $data['assnomid1'] ?? $courseshortname);
         }
     }
@@ -482,14 +476,14 @@ foreach ($records as $record) {
     $table->add_data([
         $record->id,
         $userlink,
-        $data['exacodnum'] ?? '-',
+        \local_recibeexamen\local\security::escape_html($data['exacodnum'] ?? null),
         $asignaturalink,
-        $data['planomid1'] ?? '-',
-        $data['sede'] ?? '-',
-        $record->status ?? '-',
-        $record->filename ?? '-',
-        $data['fechainicio'] ?? '-',
-        $data['fechafin'] ?? '-',
+        \local_recibeexamen\local\security::escape_html($data['planomid1'] ?? null),
+        \local_recibeexamen\local\security::escape_html($data['sede'] ?? null),
+        \local_recibeexamen\local\security::escape_html($record->status ?? null),
+        \local_recibeexamen\local\security::escape_html($record->filename ?? null),
+        \local_recibeexamen\local\security::escape_html($data['fechainicio'] ?? null),
+        \local_recibeexamen\local\security::escape_html($data['fechafin'] ?? null),
         userdate($record->timecreated) ?? '-',
         $acciones_completas,
     ]);

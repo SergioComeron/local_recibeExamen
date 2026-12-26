@@ -27,25 +27,26 @@ require_once($CFG->libdir . '/adminlib.php');
 
 require_login();
 require_capability('moodle/site:config', context_system::instance());
+\local_recibeexamen\local\security::require_post_sesskey();
 
 $id = required_param('id', PARAM_INT);
 $url = new moodle_url('/local/recibeexamen/resend.php', ['id' => $id]);
 $PAGE->set_url($url);
 $PAGE->set_context(context_system::instance());
-$PAGE->set_title('Reenvío de justificante');
-$PAGE->set_heading('Reenvío de justificante');
+$PAGE->set_title(get_string('pluginname', 'local_recibeexamen'));
+$PAGE->set_heading(get_string('pluginname', 'local_recibeexamen'));
 
 echo $OUTPUT->header();
 
 if (!$entry = $DB->get_record('local_recibeexamen_queue', ['id' => $id])) {
-    throw new moodle_exception('Registro no encontrado');
+    throw new moodle_exception('errorqueuenotfound', 'local_recibeexamen');
 }
 
 $task = new \local_recibeexamen\task\resend_task();
 $task->set_custom_data(['queueid' => $id]);
 \core\task\manager::queue_adhoc_task($task);
 
-echo $OUTPUT->notification('La tarea de reenvío del justificante ha sido lanzada correctamente.', 'notifysuccess');
+echo $OUTPUT->notification(get_string('resendqueued', 'local_recibeexamen'), 'notifysuccess');
 echo $OUTPUT->continue_button(new moodle_url('/local/recibeexamen/listado.php'));
 
 echo $OUTPUT->footer();

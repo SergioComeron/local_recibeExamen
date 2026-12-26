@@ -31,7 +31,7 @@ $functions = [
          'classpath'   => 'local/recibeexamen/externallib.php',
          'description' => 'Recibe un examen y lo registra en el curso indicado',
          'type'        => 'write',
-         'ajax'        => true,
+         'capabilities' => 'local/recibeexamen:receiveexam',
     ],
 ];
 

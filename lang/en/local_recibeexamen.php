@@ -48,6 +48,7 @@ Tu examen para el curso "{coursename}" ha sido recibido correctamente. La tarea 
 
 Gracias.';
 $string['errorcannotemail'] = 'Failed to send email to the user.';
+$string['recibeexamen:receiveexam'] = 'Receive scanned exams through the web service';
 $string['recibeexamen:resendjustificantes'] = 'Resend receipts';
 $string['recibeexamen:viewqueue'] = 'View list page';
 $string['search'] = 'Search';
@@ -84,6 +85,9 @@ $string['submissiondeleted'] = 'The submission has been deleted successfully.';
 $string['nofileuploaded'] = 'No PDF file was uploaded.';
 $string['filetoobig'] = 'The uploaded file exceeds the maximum allowed size.';
 $string['uploadfailed'] = 'The uploaded file could not be stored.';
+$string['invalidpdf'] = 'The uploaded file is not a valid PDF.';
+$string['invalidrequestmethod'] = 'This action only accepts POST requests.';
+$string['resendqueued'] = 'The receipt resend task has been queued successfully.';
 $string['errorqueuenotfound'] = 'Queue entry not found.';
 $string['errornotprocessed'] = 'This entry has not been processed yet. Only processed entries can be deleted.';
 $string['errorassignnotfound'] = 'Assignment not found.';
